@@ -56,8 +56,8 @@ Reduce the cost of collecting audience statistics without sacrificing the qualit
 - [ ] Audit PHP/Geeklog compatibility and installation/upgrades; verify PostgreSQL before declaring support.
 - [ ] Isolate settings, data, caches, queues, cron locks and reports by active site, including installations sharing plugin files and document root.
 - [ ] Keep GUS operational without Ban, Monitor, Hello, Agent or Eclipse. Ban owns protection; Monitor owns technical supervision; GUS owns audience analytics.
-- [ ] Preserve legacy Ban integration during transition; coordinate a documented, permission-checked optional API with Ban 2.1.0 rather than new direct reads of private tables. Security counters must not rely on privacy-filtered audience analytics.
-- [ ] Define optional read-only analytics and dashboard services according to Geeklog development conventions; avoid mandatory external dependencies.
+- [ ] Coordinate the documented transition away from Ban reads of GUS-private tables. Provide one optional, provider-owned, bounded read-only `traffic.activity.summary` capability (proposed service `traffic_activity_summary`, schema 1) using the existing Geeklog capability convention and `PLG_invokeService`. Start with request count for a bounded recent window from existing indexed data; expose distinct routes or user-agent counts only if already available at acceptable cost. Return window, observation time, coverage/exclusions and freshness or explicit unavailable/denied/unsupported status. No raw logs, arbitrary SQL, cross-site queries or new collector solely for Ban. Privacy-filtered audience data is supplementary evidence, not an authoritative security counter.
+- [ ] Define optional read-only analytics and `dashboard.summary` services according to the existing Geeklog capability contract. Restrict sensitive per-client aggregates to authorized in-process use with explicit site policy and validated scope; do not expose a public HTTP endpoint or bypass provider permissions. Reuse collection/storage/aggregation already required for reports; no new registry, broker, queue or consumer-specific infrastructure. If a compatible aggregate cannot be served cheaply or safely, return unavailable. Do not delay standalone GUS modernization for optional consumers.
 
 ## 7. Release gates
 
@@ -65,7 +65,7 @@ Reduce the cost of collecting audience statistics without sacrificing the qualit
 - [ ] Compare legacy and new collector on identical anonymized traffic fixtures, including anonymous/authenticated users, bots, IPv6, missing headers, rewritten URLs, 404s, exclusions, concurrent requests and date boundaries.
 - [ ] Verify report parity and usability across periods, filters, permissions, devices and languages, including detailed reports and aggregate reconciliation.
 - [ ] Test queue recovery if applicable, database failures, cache invalidation, cron interruption, retention and two independent sites sharing plugin files.
-- [ ] Publish benchmark results with collection and presentation metrics, documented coverage and known limitations. No release if optimization causes unexplained data loss, duplicated counts or material report regressions.
+- [ ] Test optional aggregate parity with existing eligible events, privacy exclusions, permissions, site isolation, disabled providers and bounded query cost. Publish benchmark results with collection and presentation metrics, documented coverage and known limitations. No release if optimization causes unexplained data loss, duplicated counts or material report regressions.
 - [ ] Prepare upstream PR, release archive and upgrade documentation only after validation. Do not delay Geeklog 2.2.3 finalization.
 
 All items are planned, not implemented or benchmarked. Numeric targets are proposals to validate against the baseline.
