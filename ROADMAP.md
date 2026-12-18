@@ -41,6 +41,14 @@ Reduce the cost of collecting audience statistics without sacrificing the qualit
 - [ ] Preserve existing data and reports during migration from 1.7.6.3; provide backup, restartable migration and rollback. Do not purge detailed history until configured retention and aggregate verification permit it.
 - [ ] Calculate unique visitors for the requested period correctly; never add daily unique counts to obtain monthly uniques. Clearly label estimates and methodology changes.
 
+### 4.1 Optional archives for historical reports (18 December 2026)
+
+- [ ] Keep recent detail and indexed hourly/daily aggregates in SQL. Evaluate moving older eligible detail to daily JSON Lines files compressed with gzip, grouped by year and month. Benchmark storage, export and report costs on shared hosting. Configure SQL detail, archive and aggregate retention separately. Apply privacy exclusions before export and enforce expiry across all copies under GUS control.
+- [ ] Default to `$_CONF['backup_path'] . 'archives/gus/'` with a configurable private override and a stable, separate namespace for each site on shared storage. Resolve paths, check permissions, quotas and free space, and verify that archives cannot be served over HTTP. Refuse unsafe destinations. Keep archives outside plugin code and separate from SQL dump rotation. Document external cleanup exclusions and independent backup and restore.
+- [ ] Use bounded cron jobs, locks and checkpoints. Stream complete records and required lookup data into temporary files. Record the format version, site, covered interval, record counts, byte sizes and SHA-256 checksums in a manifest. Read back and reconcile records and aggregates before publishing a complete archive atomically. Delete only the verified source rows after retention rules permit it. Preserve source data on failure and make retries safe against duplication, concurrent writes and late events.
+- [ ] Serve ordinary reports from SQL aggregates. Offer authorized historical detail by streaming selected archives or restoring a selected period into isolated temporary tables with automatic cleanup. Show gaps, prevent overlap with live rows and preserve existing report semantics. Never execute imported content.
+- [ ] Keep archives through plugin upgrades and uninstall by default. Provide separate, explicit deletion and document responsibility for remaining files and expiry after uninstall. Evaluate a shared Core archive service or `archive_path` only if other plugins demonstrate the need. No Core change required for the initial design.
+
 ## 5. Presentation and analytics (P1)
 
 - [ ] Preserve all useful existing reports and drill-downs: traffic by hour/day/month, pages/articles, referrers, IP/host where permitted, browser/platform, users, links, comments and online visitors.
@@ -61,6 +69,7 @@ Reduce the cost of collecting audience statistics without sacrificing the qualit
 
 ## 7. Release gates
 
+- [ ] Before enabling archive-based SQL cleanup, test round-trip report parity, interrupted exports and retries, full disks, missing gzip support, corrupt files, concurrent writes, site isolation, denied web access, expiry, uninstall and independent recovery. Any failed verification must block deletion of the affected source rows.
 - [ ] Fresh install, upgrade, migration retry, rollback and uninstall tests; preserve existing statistics and configuration.
 - [ ] Compare legacy and new collector on identical anonymized traffic fixtures, including anonymous/authenticated users, bots, IPv6, missing headers, rewritten URLs, 404s, exclusions, concurrent requests and date boundaries.
 - [ ] Verify report parity and usability across periods, filters, permissions, devices and languages, including detailed reports and aggregate reconciliation.
